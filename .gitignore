@@ -1,0 +1,23 @@
+node_modules/
+dist/
+
+# backend data: database + admin key — never commit
+server/data/
+
+# local editor / assistant settings
+.claude/
+
+# large local files
+*.mp4
+frames/
+
+# old photo (site uses only the coat photo)
+public/me.png
+public/me.webp
+
+# misc
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

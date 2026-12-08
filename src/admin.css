@@ -1,0 +1,49 @@
+/* contact form feedback */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-msg { margin-top: 12px; font-size: 13px; font-weight: 600; text-align: center; padding: 10px 14px; border-radius: 10px; animation: pmUp .4s ease both; }
+.form-msg.ok { color: #86efac; background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.35); }
+.form-msg.bad { color: #fca5a5; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.35); }
+.send-btn:disabled { opacity: .6; cursor: wait; }
+
+/* admin inbox */
+.adm { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 40px 5vw 80px; }
+.adm h1 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 4vw, 54px); margin-top: 16px; }
+.adm-login { min-height: 100vh; display: grid; place-items: center; }
+.adm-card { width: min(440px, 100%); padding: 30px; border-radius: 20px; display: grid; gap: 14px; background: linear-gradient(180deg, rgba(48,10,18,.9), rgba(12,6,9,.95)); border: 1px solid rgba(255,90,100,.2); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.adm-card .pp-back { justify-self: start; }
+.adm-card p { color: var(--muted); font-size: 14px; }
+.adm-card input, .adm-search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.35); color: #fff; font: 500 14px var(--sans); outline: none; }
+.adm-card input:focus, .adm-search:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,42,31,.15); }
+.adm-card .pm-btn { border: 0; cursor: pointer; }
+.adm-card small { color: var(--muted); font-size: 11px; }
+.adm-card code { color: #fff; }
+.adm-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.adm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-kpis { margin-bottom: 18px; }
+.adm-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.adm-search { flex: 1; min-width: 220px; }
+.adm-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(255,255,255,.05); }
+.adm-tabs button { border: 0; cursor: pointer; padding: 8px 16px; border-radius: 99px; background: transparent; color: #ccc; font: 800 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.adm-tabs button.on { background: var(--red); color: #fff; }
+.adm-list { display: grid; gap: 8px; }
+.adm-empty { text-align: center; padding: 50px 0; color: var(--muted); }
+.adm-msg { border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); overflow: hidden; transition: border-color .2s; }
+.adm-msg.unread { border-color: rgba(255,42,31,.45); background: rgba(255,42,31,.06); }
+.adm-msg.open { border-color: rgba(255,42,31,.7); }
+.adm-row { width: 100%; display: grid; grid-template-columns: 38px 220px 1fr auto; gap: 14px; align-items: center; padding: 12px 16px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font-family: var(--sans); }
+.adm-av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; font-weight: 800; }
+.adm-who b { display: block; font-size: 14px; }
+.adm-who small { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-msg.unread .adm-who b::after { content: ' • new'; color: var(--red); font-size: 11px; }
+.adm-prev { font-size: 13px; color: #cfc4c6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-row time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.adm-body { padding: 4px 16px 18px 68px; animation: pmUp .3s ease both; }
+.adm-body p { white-space: pre-wrap; font-size: 14.5px; line-height: 1.7; color: #ebe2e3; }
+.adm-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.db-toggle.danger:hover { border-color: #ef4444; box-shadow: 0 0 18px rgba(239,68,68,.4); }
+.db-toggle:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .adm-row { grid-template-columns: 38px 1fr; }
+  .adm-prev, .adm-row time { grid-column: 2; }
+  .adm-body { padding-left: 16px; }
+}
