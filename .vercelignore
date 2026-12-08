@@ -1,0 +1,10 @@
+node_modules
+dist
+server/data
+.claude
+*.mp4
+frames
+public/me.png
+public/me.webp
+.env
+.env.*

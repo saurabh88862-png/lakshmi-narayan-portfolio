@@ -214,23 +214,32 @@ function Contact() {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [err, setErr] = useState('')
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  // no backend on static hosting (e.g. Vercel) → open the visitor's email app with the message filled in
+  const viaEmail = () => {
+    const body = `Name: ${form.name}\nEmail: ${form.email}\n\n${form.msg}`
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`Portfolio enquiry from ${form.name}`)}&body=${encodeURIComponent(body)}`
+    setStatus('mailto')
+  }
   const send = async (e) => {
     e.preventDefault()
+    if (form.website) return // bot
     setStatus('sending'); setErr('')
+    let res
     try {
-      const res = await fetch('/api/messages', {
+      res = await fetch('/api/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.name, email: form.email, message: form.msg, website: form.website }),
       })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Could not send. Please try again.')
-      setStatus('sent')
-      setForm({ name: '', email: '', msg: '', website: '' })
-    } catch (ex) {
-      setErr(ex.message === 'Failed to fetch' ? 'Server is offline. Please use WhatsApp or email above.' : ex.message)
-      setStatus('error')
+    } catch {
+      return viaEmail() // network / no server
     }
+    const isJson = (res.headers.get('content-type') || '').includes('application/json')
+    if (!isJson || [404, 405, 501].includes(res.status)) return viaEmail() // backend not deployed here
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) { setErr(data.error || 'Could not send. Please try again.'); setStatus('error'); return }
+    setStatus('sent')
+    setForm({ name: '', email: '', msg: '', website: '' })
   }
   const digits = (p) => p.replace(/[^\d+]/g, '')
   return (
@@ -270,6 +279,7 @@ function Contact() {
           </button>
           {status === 'sent' && <p className="form-msg ok" role="status">✓ Thank you! Your message has been received. I'll reply soon.</p>}
           {status === 'error' && <p className="form-msg bad" role="alert">⚠ {err}</p>}
+          {status === 'mailto' && <p className="form-msg ok" role="status">✉ Your email app has opened with the message ready — just press Send. You can also reach me on WhatsApp above.</p>}
         </form>
       </div>
     </section>
