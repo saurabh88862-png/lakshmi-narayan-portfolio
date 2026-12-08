@@ -90,6 +90,13 @@
 .db-tables th { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .db-tables td:last-child, .db-tables th:last-child { text-align: right; }
 
+/* small screens: keep chart labels readable (SVG text scales down with the chart) */
+@media (max-width: 600px) {
+  .db-axis { font-size: 19px; }
+  .db-val { font-size: 22px; }
+  .db-line { stroke-width: 4; }
+  .db-panel { padding: 18px 14px 14px; }
+}
 @media (max-width: 900px) {
   .db-kpis { grid-template-columns: repeat(2, 1fr); }
   .db-grid-wrap, .db-tables { grid-template-columns: 1fr; }

@@ -25,18 +25,36 @@ function Logo() {
 
 function Nav() {
   const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)
     window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
+    const close = () => setOpen(false)
+    window.addEventListener('hashchange', close)
+    const esc = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', esc)
+    return () => {
+      window.removeEventListener('scroll', on)
+      window.removeEventListener('hashchange', close)
+      window.removeEventListener('keydown', esc)
+    }
   }, [])
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open)
+  }, [open])
   return (
-    <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
+    <header className={`nav ${scrolled ? 'scrolled' : ''} ${open ? 'open' : ''}`}>
       <Logo />
-      <nav>
-        {NAV.map((n) => <a key={n} href={`#${n.toLowerCase()}`}>{n}</a>)}
+      <nav id="site-menu" className="nav-links">
+        {NAV.map((n, i) => (
+          <a key={n} href={`#${n.toLowerCase()}`} style={{ '--n': i }} onClick={() => setOpen(false)}>{n}</a>
+        ))}
+        <a href="#contact" className="talk-btn in-menu" style={{ '--n': NAV.length }} onClick={() => setOpen(false)}>Let's Talk</a>
       </nav>
       <a href="#contact" className="talk-btn">Let's Talk</a>
+      <button className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
+        <span /><span /><span />
+      </button>
     </header>
   )
 }
