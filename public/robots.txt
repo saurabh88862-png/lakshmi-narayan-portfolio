@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://saurabh88862-png.github.io/lakshmi-narayan-portfolio/sitemap.xml

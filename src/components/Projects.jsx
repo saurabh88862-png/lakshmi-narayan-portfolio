@@ -76,13 +76,42 @@ export default function Projects() {
     }
   }, [seen, mode])
 
+  // phones / tablets have no mouse: cards tilt in 3D as they scroll through the screen
+  const gridRef = useRef(null)
+  useEffect(() => {
+    if (mode !== 'grid' || !window.matchMedia('(hover: none)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const tick = () => {
+      raf = 0
+      const vh = window.innerHeight
+      gridRef.current?.querySelectorAll('.p3d').forEach((c, i) => {
+        const r = c.getBoundingClientRect()
+        if (r.bottom < -50 || r.top > vh + 50) return
+        const d = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2))) // -1 top … 1 bottom
+        c.style.setProperty('--rx', `${(d * 16).toFixed(2)}deg`)
+        c.style.setProperty('--ry', `${(d * (i % 2 ? -7 : 7)).toFixed(2)}deg`)
+        c.style.setProperty('--my', `${50 - d * 40}%`)
+        c.classList.toggle('lit', Math.abs(d) < 0.35)
+      })
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    tick()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll) }
+  }, [mode])
+
   const n = projects.length
-  const radius = Math.max(360, Math.round(n * 46)) // bigger ring when there are more projects
+  const small = typeof window !== 'undefined' && window.innerWidth <= 600
+  const tab = typeof window !== 'undefined' && window.innerWidth <= 900
+  // ring size fits the screen: cards sit edge-to-edge around the circle
+  const cardW = small ? 120 : tab ? 170 : 240
+  const radius = small ? Math.round((n * (cardW + 14)) / (2 * Math.PI)) : Math.max(360, Math.round(n * (tab ? 34 : 46)))
   return (
     <div ref={ref}>
       {mode === 'ring' ? (
         <div className="ring-stage" aria-hidden="true">
-          <div className="ring" style={{ transform: `rotateX(-12deg) rotateY(${spin}deg)` }}>
+          <div className="ring" style={{ transform: `${small ? `translateZ(-${Math.round(radius * 0.9)}px) ` : ''}rotateX(-12deg) rotateY(${spin}deg)` }}>
             {projects.map((p, i) => (
               <div key={p.title} className="ring-card" style={{ transform: `rotateY(${(360 / n) * i}deg) translateZ(${radius}px)` }}>
                 <ProjectIcon type={p.icon} />
@@ -94,7 +123,7 @@ export default function Projects() {
         </div>
       ) : (
         <>
-          <div className="p3d-grid">
+          <div className="p3d-grid" ref={gridRef}>
             {projects.map((p, i) => <TiltCard key={p.title} p={p} index={i} onOpen={setOpenP} />)}
           </div>
           <div className="center">

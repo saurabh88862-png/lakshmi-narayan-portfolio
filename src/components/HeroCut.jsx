@@ -67,9 +67,46 @@ export default function HeroCut({ photo, alt, children }) {
     // also plays automatically: first right after the shards land, then every 6s
     const first = setTimeout(() => play(false), 2600)
     const auto = setInterval(() => play(false), 6000)
+    // ---- phones / tablets: same 3D feel without a mouse ----
+    // 1) gentle idle sway, 2) finger drag tilts the glass, 3) phone tilt (gyroscope) tilts it
+    const touch = window.matchMedia('(hover: none)').matches
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let sway = 0, lastInput = 0, gyroOn = false
+    const setTilt = (mx, my) => {
+      el.style.setProperty('--mx', mx.toFixed(3))
+      el.style.setProperty('--my', my.toFixed(3))
+      el.style.setProperty('--mz', Math.min(1, Math.hypot(mx, my) * 1.6).toFixed(3))
+    }
+    const idle = (t) => {
+      if (performance.now() - lastInput > 1800) setTilt(Math.sin(t / 1700) * 0.32, Math.cos(t / 2300) * 0.22)
+      sway = requestAnimationFrame(idle)
+    }
+    const onTouch = (e) => {
+      const p = e.touches[0]; if (!p) return
+      const r = el.getBoundingClientRect()
+      lastInput = performance.now()
+      setTilt((p.clientX - r.left) / r.width - 0.5, (p.clientY - r.top) / r.height - 0.5)
+    }
+    const onGyro = (e) => {
+      if (e.gamma == null) return
+      gyroOn = true
+      lastInput = performance.now()
+      const mx = Math.max(-0.5, Math.min(0.5, e.gamma / 50))
+      const my = Math.max(-0.5, Math.min(0.5, ((e.beta || 45) - 45) / 60))
+      setTilt(mx, my)
+    }
+    if (touch && !calm) {
+      sway = requestAnimationFrame(idle)
+      el.addEventListener('touchmove', onTouch, { passive: true })
+      window.addEventListener('deviceorientation', onGyro)
+    }
+
     const onClick = (e) => {
       if (e.target.closest('a, button')) return
       play(true)
+      // iPhone asks once before sharing the tilt sensor; only after a tap on the photo
+      const D = window.DeviceOrientationEvent
+      if (touch && !gyroOn && D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => {})
     }
 
     onScroll()
@@ -79,6 +116,9 @@ export default function HeroCut({ photo, alt, children }) {
     el.addEventListener('mouseenter', onEnter)
     el.addEventListener('click', onClick)
     return () => {
+      cancelAnimationFrame(sway)
+      el.removeEventListener('touchmove', onTouch)
+      window.removeEventListener('deviceorientation', onGyro)
       cancelAnimationFrame(raf)
       clearTimeout(timer)
       clearTimeout(first)
