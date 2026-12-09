@@ -5,8 +5,8 @@ export const profile = {
   eyebrow: 'Java Developer / Software Tester',
   roles: 'Java Full-Stack Developer / Software Tester',
   tagline: 'Building solid Java back-ends and React front-ends — and testing them so they never break.',
-  photo: '/me-suit.webp',               // hero photo (compressed WebP)
-  cardPhoto: '/me-suit.webp',           // About section diamond photo — same coat photo
+  photo: import.meta.env.BASE_URL + 'me-suit.webp',     // hero photo (compressed WebP)
+  cardPhoto: import.meta.env.BASE_URL + 'me-suit.webp',         // About section diamond photo — same coat photo
   cardCaption: 'Code by day, ships by night',
   email: 'lakshminarayanray@gmail.com',
   phone: '+91 83177 26728',
